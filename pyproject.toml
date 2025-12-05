@@ -1,0 +1,14 @@
+[project]
+name = "tridec"
+version = "0.1.0"
+description = "Discord service for Tridecquad server"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "sanic",
+    "pydantic-settings",
+    "discord.py",
+    "openai",
+    "aiohttp",
+    "python-dotenv"
+]

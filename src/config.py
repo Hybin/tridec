@@ -1,0 +1,25 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    # Discord Bot
+    discord_bot_token: str
+
+    # OpenAI
+    openai_api_key: str
+    openai_base_url: str = "https://ark.cn-beijing.volces.com/api/v3"
+    openai_model: str = "doubao-seed-1-6-thinking-250715"
+    
+    # TradingView Forwarding
+    tradingview_discord_webhook_url: str
+    
+    # Forum Auto-Reply
+    target_forum_channel_id: int
+    system_prompt: str = "You are a helpful trading assistant."
+    
+    # Server
+    host: str = "0.0.0.0"
+    port: int = 8000
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+settings = Settings()

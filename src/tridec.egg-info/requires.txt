@@ -1,0 +1,11 @@
+sanic
+pydantic-settings
+discord.py
+openai
+aiohttp
+python-dotenv
+
+[dev]
+pytest
+pytest-asyncio
+pytest-cov

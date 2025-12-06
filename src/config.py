@@ -10,7 +10,11 @@ class Settings(BaseSettings):
     openai_model: str = "doubao-seed-1-6-thinking-250715"
     
     # TradingView Forwarding
-    tradingview_discord_webhook_url: str
+    # Removed: tradingview_discord_webhook_url: str
+    
+    # Security
+    secret_key: str = "change-me-in-production-to-a-long-random-string"
+    public_base_url: str = "http://localhost:8000"
     
     # Forum Auto-Reply
     target_forum_channel_id: int

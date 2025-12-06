@@ -10,7 +10,9 @@ dependencies = [
     "discord.py",
     "openai",
     "aiohttp",
-    "python-dotenv"
+    "python-dotenv",
+    "certifi>=2025.11.12",
+    "pillow>=11.3.0",
 ]
 
 [tool.pytest.ini_options]

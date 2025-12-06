@@ -1,4 +1,6 @@
 from openai import AsyncOpenAI
+from sanic.log import logger
+
 from src.config import settings
 
 class LLMService:
@@ -37,5 +39,5 @@ class LLMService:
             )
             return response.choices[0].message.content
         except Exception as e:
-            print(f"Error calling LLM: {e}")
+            logger.error(f"Error calling LLM: {e}")
             return "Sorry, I encountered an error while processing your request."

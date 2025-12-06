@@ -1,7 +1,12 @@
 import discord
 import asyncio
+
+from sanic.log import logger
+
 from src.config import settings
 from src.services.llm_service import LLMService
+from src.utils.ssl import disable_ssl_verification
+from src.utils.image import download_and_encode_image
 
 class ForumBot(discord.Client):
     def __init__(self):
@@ -12,17 +17,21 @@ class ForumBot(discord.Client):
         self.llm_service = LLMService()
 
     async def on_ready(self):
-        print(f'Logged in as {self.user} (ID: {self.user.id})')
-        print('------')
+        logger.info(f'Logged in as {self.user} (ID: {self.user.id})')
+        logger.info('------')
 
     async def on_thread_create(self, thread: discord.Thread):
         """
         Triggered when a new thread is created (e.g., a new post in a forum channel).
         """
+        logger.debug(f"Thread created: {thread.name} (ID: {thread.id}), Parent Channel ID: {thread.parent_id}")
         if thread.parent_id != settings.target_forum_channel_id:
             return
+
+        if "价格分析" not in thread.name:
+            return
         
-        print(f"Processing new thread: {thread.name} (ID: {thread.id})")
+        logger.info(f"Processing new thread: {thread.name} (ID: {thread.id})")
         
         # In some cases, we might need to wait briefly for the message to be available
         await asyncio.sleep(1)
@@ -40,7 +49,7 @@ class ForumBot(discord.Client):
                     if messages:
                         message = messages[0]
                     else:
-                        print("Could not find starter message for thread.")
+                        logger.error("Could not find starter message for thread.")
                         return
 
             if message.author.bot:
@@ -49,11 +58,20 @@ class ForumBot(discord.Client):
             # Extract text and images
             content = f"{thread.name}\n\n{message.content}" # Include title in context
             image_urls = []
+            
+            # 处理所有图片附件
             for attachment in message.attachments:
                 if attachment.content_type and attachment.content_type.startswith('image/'):
-                    image_urls.append(attachment.url)
+                    # 尝试下载并转换为base64
+                    base64_image = await download_and_encode_image(attachment.url)
+                    if base64_image:
+                        image_urls.append(base64_image)
+                    else:
+                        # 失败时回退到原始URL
+                        logger.warning(f"Falling back to original URL for attachment {attachment.id}")
+                        image_urls.append(attachment.url)
             
-            print(f"Generating reply for thread: {thread.name}")
+            logger.info(f"Generating reply for thread: {thread.name}")
             
             async with thread.typing():
                 reply = await self.llm_service.generate_reply(content, image_urls)
@@ -68,6 +86,10 @@ class ForumBot(discord.Client):
                     await thread.send(reply)
 
         except Exception as e:
-            print(f"Error processing thread {thread.id}: {e}")
+            logger.error(f"Error processing thread {thread.id}: {e}")
+
+
+if settings.debug:
+    disable_ssl_verification()
 
 bot_client = ForumBot()

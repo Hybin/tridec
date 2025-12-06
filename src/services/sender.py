@@ -1,5 +1,7 @@
 import aiohttp
-import json
+
+from sanic.log import logger
+
 from src.config import settings
 
 async def send_to_discord_webhook(data: dict):
@@ -28,10 +30,10 @@ async def send_to_discord_webhook(data: dict):
 
     async with aiohttp.ClientSession() as session:
         try:
-            async with session.post(webhook_url, json=payload) as response:
+            async with session.post(webhook_url, json=payload, ssl=not settings.debug) as response:
                 if response.status >= 400:
-                    print(f"Failed to send webhook: {response.status} {await response.text()}")
+                    logger.error(f"Failed to send webhook: {response.status} {await response.text()}")
                 response.raise_for_status()
         except Exception as e:
-            print(f"Error sending webhook: {e}")
+            logger.error(f"Error sending webhook: {e}")
             raise

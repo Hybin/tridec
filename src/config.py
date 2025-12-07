@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # Forum Auto-Reply
     target_forum_channel_id: int
     system_prompt: str = "You are a helpful trading assistant."
+
+    # Server Configuration
+    guide_id: int
     
     # Server
     host: str = "0.0.0.0"

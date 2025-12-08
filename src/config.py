@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     openai_model: str = "doubao-seed-1-6-thinking-250715"
     
     # TradingView Forwarding
-    # Removed: tradingview_discord_webhook_url: str
+    tradingview_discord_webhook_url: str
     
     # Security
     secret_key: str = "change-me-in-production-to-a-long-random-string"
@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
     debug: bool = False
+
+    tridec_host_url: str
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
